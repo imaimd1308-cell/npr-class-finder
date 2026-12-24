@@ -664,12 +664,26 @@
   var INTRO_TEXT = '안녕하세요, 늘푸른입니다! 맞는 반을 함께 찾아 드릴게요.';
   var ACK_TEXT = '네, 알겠습니다.';
   var NEXT_TEXT = '조금만 더 여쭤볼게요.';
+  /* 같은 단계 안에서 질문 사이에 랜덤으로 쓰는 전환 멘트 10개 (직전 인덱스는 연속 중복 금지) */
+  var TRANS_TEXTS = [
+    '하나 더 여쭤볼게요.',
+    '한 번 더 여쭐게요.',
+    '다음 질문 드릴게요.',
+    '한 가지 더 여쭤볼게요.',
+    '이어서 여쭤볼게요.',
+    '다음 것도 함께 볼게요.',
+    '계속 여쭤볼게요.',
+    '이번 질문도 편하게 답해 주세요.',
+    '다음 질문으로 넘어갈게요.',
+    '차근차근 하나 더 볼게요.'
+  ];
+  var TRANS_KEYS = ['trans_01', 'trans_02', 'trans_03', 'trans_04', 'trans_05', 'trans_06', 'trans_07', 'trans_08', 'trans_09', 'trans_10'];
   var IPHONE_YES_TEXT = '스마트폰 반은 안드로이드폰으로 배웁니다. 아이폰으로는 수업을 따라 하기 어렵습니다.';
   var UNKNOWN_ANDROID_TEXT = '스마트폰 반은 안드로이드폰으로 배웁니다. 신청하시기 전에 전화기 종류를 확인해 주세요.';
   var COMMON_NOTE = '참고용 안내이며, 신청은 추첨입니다. 컴퓨터와 스마트폰은 함께 신청할 수 없습니다.';
   var MANAGER_NOTE = '졸업 후 디지털서포터 활동에 도전해 보실 수도 있습니다.';
   var COMP_AI_HINT = '인공지능을 주로 배우고 싶으시면 스마트폰 쪽도 확인해 보세요.';
-  var IPHONE_QUESTION = '지금 쓰시는 전화기가 아이폰인가요?';
+  var IPHONE_QUESTION = '지금 쓰시는 전화기 종류를 골라 주세요.';
   var LAST_QUESTION = '무엇을 더 배우고 싶으신가요?';
 
   var SPEAK_ICON = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
@@ -680,9 +694,9 @@
     { value: 'never', label: '안 해 봤어요' }
   ];
   var IPHONE_CHOICES = [
-    { value: 'no', label: '아니요' },
-    { value: 'yes', label: '예' },
-    { value: 'unknown', label: '모르겠어요' }
+    { value: 'android', label: '삼성(갤럭시) 등 안드로이드폰' },
+    { value: 'iphone', label: '아이폰' },
+    { value: 'unknown', label: '잘 모르겠어요' }
   ];
   var LAST_CHOICES = [
     { value: 'util', label: '스마트폰을 생활에 더 넓게 쓰기' },
@@ -792,6 +806,28 @@
   var busy = false;
   var muted = false;
   var INSTANT = false;
+  var lastTransIdx = -1;
+
+  /* 10개 중 하나를 고르되 직전에 쓴 인덱스는 피한다 */
+  function pickTransIndex() {
+    var n = TRANS_TEXTS.length;
+    var idx = Math.floor(Math.random() * n);
+    if (n > 1 && idx === lastTransIdx) {
+      idx = (idx + 1 + Math.floor(Math.random() * (n - 1))) % n;
+    }
+    lastTransIdx = idx;
+    return idx;
+  }
+
+  /* 답을 고른 뒤 어떤 전환 멘트를 쓸지: 같은 단계 안 -> 'random', 단계 오르기(전화기 확인 포함) -> 'next_step', 결과 등 -> null */
+  function transitionKind(from, next) {
+    if (next.screen !== 'comp_q' && next.screen !== 'phone_q' && next.screen !== 'phone_last') return null;
+    if (from.screen === 'phone_iphone') return 'next_step';
+    if (from.screen === 'comp_q' && next.screen === 'comp_q') return 'random';
+    if (from.screen === 'phone_q' && next.screen === 'phone_q' && next.stage === from.stage) return 'random';
+    if (from.screen === 'phone_q' && (next.screen === 'phone_last' || next.screen === 'phone_q')) return 'next_step';
+    return null;
+  }
 
   /* ---------- flow logic (pure) ---------- */
   function questionOf(s) {
@@ -840,7 +876,7 @@
 
   function nextAfterChoice(snap, value) {
     if (snap.screen === 'phone_iphone') {
-      if (value === 'yes') {
+      if (value === 'iphone') {
         return { screen: 'phone_iphone_yes', stage: 0, qi: 0, answers: [], iphoneUnknown: false, resultId: null };
       }
       return { screen: 'phone_q', stage: 1, qi: 0, answers: [], iphoneUnknown: value === 'unknown', resultId: null };
@@ -1200,12 +1236,20 @@
     panel.classList.add('busy');
     setScene('ack');
     bubbleEl.textContent = ACK_TEXT;
-    playLine('ack', { minMs: 650, maxMs: 2800 }).then(function () {
-      var goesToQuestion = next.screen === 'comp_q' || next.screen === 'phone_q' || next.screen === 'phone_last';
-      if (!goesToQuestion) return Promise.resolve('skip');
-      setScene('next');
-      bubbleEl.textContent = NEXT_TEXT;
-      return playLine('next_step', { minMs: 800, maxMs: 3200 });
+    playLine('ack', { minMs: 900, maxMs: 1400 }).then(function () {
+      var kind = transitionKind(from, next);
+      if (kind === 'next_step') {
+        setScene('next');
+        bubbleEl.textContent = NEXT_TEXT;
+        return playLine('next_step', { minMs: 800, maxMs: 2600 });
+      }
+      if (kind === 'random') {
+        var idx = pickTransIndex();
+        setScene('question');
+        bubbleEl.textContent = TRANS_TEXTS[idx];
+        return playLine(TRANS_KEYS[idx], { minMs: 800, maxMs: 2600 });
+      }
+      return Promise.resolve('skip');
     }).then(function () {
       history.push(from);
       cur = next;
@@ -1256,11 +1300,15 @@
         soundPressed: soundToggle.getAttribute('aria-pressed'),
         audioSrc: audioEl.src ? audioEl.src.split('/').pop() : '',
         audioPaused: audioEl.paused,
-        audioTime: audioEl.currentTime
+        audioTime: audioEl.currentTime,
+        lastTrans: lastTransIdx
       };
     },
     questionOf: questionOf,
     nextAfterChoice: nextAfterChoice,
+    transitionKind: transitionKind,
+    TRANS_TEXTS: TRANS_TEXTS.slice(),
+    TRANS_KEYS: TRANS_KEYS.slice(),
     CLASS_INFO: CLASS_INFO,
     HOME: clone(HOME),
     setInstant: function (v) { INSTANT = !!v; }
