@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#eaf6df">
+<title>나에게 맞는 반 찾기</title>
+<style>
+  :root{
+    --ink:#17331d;
+    --green-900:#1a441f;
+    --green-800:#235a29;
+    --green-700:#2f7434;
+    --green-600:#3f8e3a;
+    --line:#8cc25c;
+    --line-soft:#b9d99b;
+    --lime:#9dd46c;
+    --cream:#f7fbf1;
+    --font:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic","맑은 고딕",sans-serif;
+  }
+  *{box-sizing:border-box;}
+  [hidden]{display:none !important;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0;
+    min-height:100vh;
+    min-height:100dvh;
+    font-family:var(--font);
+    font-size:18px;
+    line-height:1.45;
+    color:var(--ink);
+    background:linear-gradient(180deg,#e4f4ff 0%,#f3faec 42%,#e9f4dc 100%);
+    -webkit-tap-highlight-color:transparent;
+  }
+  button{font:inherit;color:inherit;cursor:pointer;}
+  button:focus-visible{outline:4px solid #ffb300;outline-offset:3px;}
+
+  /* ---------- layout: portrait base ---------- */
+  .app{
+    width:100%;
+    max-width:1280px;
+    margin:0 auto;
+    min-height:100vh;
+    min-height:100dvh;
+    padding:0 14px 12px;
+    display:flex;
+    flex-direction:column;
+  }
+  .topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    padding:7px 0 5px;
+  }
+  .brand{
+    margin:0;
+    font-size:20px;
+    font-weight:900;
+    letter-spacing:-.03em;
+    color:var(--green-900);
+  }
+  .sound-toggle{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    min-height:44px;
+    padding:0 14px;
+    border-radius:999px;
+    border:2px solid var(--line-soft);
+    background:#fff;
+    font-size:18px;
+    font-weight:800;
+    color:var(--green-800);
+    white-space:nowrap;
+  }
+  .sound-toggle .ico{width:22px;height:22px;flex:0 0 auto;}
+  .sound-toggle .ico-off{display:none;}
+  .sound-toggle[aria-pressed="true"]{background:#f1f2ee;color:#4d5c4d;}
+  .sound-toggle[aria-pressed="true"] .ico-on{display:none;}
+  .sound-toggle[aria-pressed="true"] .ico-off{display:inline;}
+
+  .main{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    min-height:0;
+  }
+  .stage{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:8px;
+  }
+  .scene-wrap{
+    flex:0 0 auto;
+    width:168px;
+    height:168px;
+    border-radius:26px;
+    overflow:hidden;
+    background:#c3e6fb;
+    box-shadow:0 4px 12px rgba(40,90,40,.16);
+  }
+  .scene{display:block;width:100%;height:100%;}
+  .talk{
+    width:100%;
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    gap:8px;
+  }
+  .bubble{
+    position:relative;
+    margin:0;
+    background:#fff;
+    border:3px solid var(--line);
+    border-radius:20px;
+    padding:9px 14px;
+    font-size:21px;
+    font-weight:800;
+    line-height:1.34;
+    letter-spacing:-.01em;
+    box-shadow:0 3px 0 rgba(60,120,50,.12);
+    word-break:keep-all;
+  }
+  .bubble::before{
+    content:"";
+    position:absolute;
+    left:50%;
+    top:-11px;
+    width:16px;
+    height:16px;
+    margin-left:-8px;
+    background:#fff;
+    border-left:3px solid var(--line);
+    border-top:3px solid var(--line);
+    transform:rotate(45deg);
+  }
+
+  .panel{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    min-width:0;
+    outline:none;
+  }
+  .panel.busy{pointer-events:none;}
+  .panel.busy .btn{opacity:.5;}
+
+  /* ---------- buttons ---------- */
+  .btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    border-radius:16px;
+    border:2.5px solid transparent;
+    font-weight:800;
+    letter-spacing:-.01em;
+    line-height:1.25;
+    text-align:center;
+    word-break:keep-all;
+    transition:transform .08s ease,background-color .15s ease,box-shadow .15s ease;
+  }
+  .btn:active{transform:translateY(1px) scale(.995);}
+  .btn .ico{width:24px;height:24px;flex:0 0 auto;}
+  .btn-primary{
+    min-height:70px;
+    padding:12px 18px;
+    background:linear-gradient(180deg,#57ab4a,#3f8e3a);
+    color:#fff;
+    font-size:22px;
+    box-shadow:0 4px 0 #2c6a2a;
+  }
+  .btn-primary:active{box-shadow:0 2px 0 #2c6a2a;}
+  .answer{
+    width:100%;
+    min-height:82px;
+    padding:10px 14px;
+    background:#fff;
+    border:3px solid var(--line);
+    color:var(--green-900);
+    font-size:22px;
+    box-shadow:0 4px 0 rgba(110,170,80,.35);
+  }
+  .answer:hover{background:#f4fbe9;}
+  .answer:active{box-shadow:0 1px 0 rgba(110,170,80,.35);}
+  .btn-soft{
+    min-height:54px;
+    padding:8px 14px;
+    background:#fff;
+    border:2px solid var(--line-soft);
+    color:var(--green-800);
+    font-size:18px;
+  }
+  .btn-soft:hover{background:#f4fbe9;}
+  .btn-soft .ico{width:22px;height:22px;}
+  .btn-listen{
+    align-self:flex-start;
+    min-height:46px;
+    padding:6px 16px;
+    background:#fff;
+    border:2px solid var(--line);
+    color:var(--green-800);
+    font-size:18px;
+    border-radius:999px;
+  }
+  .btn-listen .ico{width:22px;height:22px;}
+
+  /* ---------- question panel ---------- */
+  .question{display:flex;flex-direction:column;gap:12px;}
+  .answers{display:flex;flex-direction:column;gap:12px;}
+  .actions-row{display:flex;gap:10px;}
+  .actions-row .btn{flex:1 1 0;}
+
+  /* ---------- home ---------- */
+  .home-cards{display:flex;flex-direction:column;gap:8px;}
+  .track-card{
+    background:#fff;
+    border:2.5px solid #cfe6b6;
+    border-radius:18px;
+    padding:8px 12px 10px;
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+    box-shadow:0 3px 0 rgba(100,160,70,.14);
+  }
+  .track-title{margin:0;font-size:20px;font-weight:900;color:var(--green-800);}
+  .class-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:1px;}
+  .class-list li{font-size:18px;line-height:1.3;color:#22381f;word-break:keep-all;}
+  .track-card .btn-primary{width:100%;margin-top:5px;min-height:70px;font-size:21px;}
+  .home-foot{
+    margin:6px 0 0;
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+    text-align:center;
+  }
+  .home-ask{font-size:19px;font-weight:800;color:var(--green-800);}
+  .home-note{font-size:18px;color:#4f664c;word-break:keep-all;}
+
+  /* ---------- result (base: compact) ---------- */
+  .result{display:flex;flex-direction:column;gap:6px;}
+  .result-main{display:flex;flex-direction:column;gap:5px;}
+  .result-name{margin:0;font-size:25px;line-height:1.25;font-weight:900;color:var(--green-900);letter-spacing:-.02em;}
+  .result-desc{margin:0;font-size:20px;line-height:1.35;font-weight:800;word-break:keep-all;}
+  .result-learn{
+    margin:0;
+    font-size:18px;
+    line-height:1.35;
+    font-weight:700;
+    background:#fff;
+    border:2px solid var(--line);
+    border-radius:14px;
+    padding:6px 10px;
+    word-break:keep-all;
+  }
+  .path{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:4px 5px;
+    font-size:18px;
+    font-weight:800;
+    padding:0;
+    margin:0;
+    list-style:none;
+  }
+  .path-item{
+    padding:2px 9px;
+    border-radius:999px;
+    background:#eef6e6;
+    border:2px solid #c9e0ae;
+    color:#4a6b45;
+    white-space:nowrap;
+  }
+  .path-item.current{background:var(--green-600);border-color:var(--green-700);color:#fff;}
+  .path-sep{color:#6f9a5a;font-weight:900;padding:0 1px;}
+  .note{margin:0;font-size:18px;line-height:1.3;word-break:keep-all;}
+  .note-common{color:#3f563e;}
+  .note-small{color:#5b6f59;}
+  .note-unknown{
+    background:#fff7e0;
+    border:2px solid #f0c36a;
+    border-radius:14px;
+    padding:6px 10px;
+    font-weight:700;
+    color:#5a4300;
+  }
+  .ai-hint{
+    background:#eef6ff;
+    border:2px solid #a9cdf2;
+    border-radius:16px;
+    padding:5px 10px;
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+  }
+  .ai-hint-text{margin:0;font-size:18px;line-height:1.3;font-weight:800;color:#1f3d5e;word-break:keep-all;}
+  .ai-hint .btn-primary{min-height:70px;font-size:20px;}
+  .result-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .result-actions .btn{min-height:56px;font-size:18px;padding:6px 10px;}
+  .btn-tint{background:#e9f6da;border:2.5px solid #6fb055;color:var(--green-900);}
+  .btn-tint:hover{background:#dff1c9;}
+
+  .sr-only{
+    position:absolute;width:1px;height:1px;padding:0;margin:-1px;
+    overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;
+  }
+
+  /* ---------- small portrait phones ---------- */
+  @media (max-width:599px) and (orientation:portrait){
+    /* home: character + bubble side by side so everything fits on 360x740 */
+    .app[data-screen="home"] .main{gap:8px;}
+    .app[data-screen="home"] .stage{flex-direction:row;align-items:center;gap:8px;}
+    .app[data-screen="home"] .scene-wrap{width:96px;height:96px;border-radius:20px;}
+    .app[data-screen="home"] .talk{width:auto;flex:1 1 auto;min-width:0;gap:6px;}
+    .app[data-screen="home"] .bubble{font-size:18px;line-height:1.3;padding:7px 10px;border-radius:16px;}
+    .app[data-screen="home"] .bubble::before{
+      left:-11px;top:50%;margin:-8px 0 0 0;
+      border-left:3px solid var(--line);border-bottom:3px solid var(--line);border-top:none;
+      transform:rotate(45deg);
+    }
+    .app[data-screen="home"] .btn-listen{align-self:flex-start;min-height:40px;padding:4px 12px;font-size:18px;}
+    .app[data-screen="home"] .btn-listen .ico{width:20px;height:20px;}
+    .app[data-screen="home"] .home-cards{gap:6px;}
+    .app[data-screen="home"] .track-card{padding:7px 11px 8px;gap:3px;border-radius:16px;}
+    .app[data-screen="home"] .track-title{font-size:19px;line-height:1.25;}
+    .app[data-screen="home"] .class-list li{line-height:1.22;}
+    .app[data-screen="home"] .track-card .btn-primary{min-height:70px;margin-top:3px;font-size:20px;}
+    .app[data-screen="home"] .home-foot{margin-top:2px;gap:0;}
+    .app[data-screen="home"] .home-ask{font-size:18px;}
+    .app[data-screen="home"] .home-note{font-size:18px;line-height:1.3;}
+
+    /* result: character + bubble side by side to keep the result compact */
+    .app[data-screen="result"] .stage{flex-direction:row;align-items:center;gap:10px;}
+    .app[data-screen="result"] .scene-wrap{width:116px;height:116px;border-radius:22px;}
+    .app[data-screen="result"] .talk{width:auto;flex:1 1 auto;min-width:0;}
+    .app[data-screen="result"] .bubble{font-size:19px;line-height:1.3;padding:8px 12px;border-radius:18px;}
+    .app[data-screen="result"] .bubble::before{
+      left:-11px;top:50%;margin:-8px 0 0 0;
+      border-left:3px solid var(--line);border-bottom:3px solid var(--line);border-top:none;
+      transform:rotate(45deg);
+    }
+
+    /* three-button row (iphone notice): no icon so labels stay on one line */
+    .actions-row.three .btn{padding:8px 4px;font-size:18px;white-space:nowrap;}
+    .actions-row.three .btn .ico{display:none;}
+  }
+
+  /* ---------- tablet portrait ---------- */
+  @media (min-width:600px) and (orientation:portrait){
+    .app{max-width:860px;padding:0 26px 24px;}
+    .topbar{padding:14px 0 8px;}
+    .brand{font-size:26px;}
+    .sound-toggle{min-height:52px;font-size:20px;padding:0 18px;}
+    .sound-toggle .ico{width:26px;height:26px;}
+    .main{gap:18px;}
+    .stage{gap:14px;}
+    .scene-wrap{width:252px;height:252px;border-radius:34px;}
+    .bubble{font-size:26px;padding:14px 22px;border-radius:26px;border-width:4px;}
+    .bubble::before{width:20px;height:20px;top:-14px;margin-left:-10px;border-left-width:4px;border-top-width:4px;}
+    .answers{gap:16px;}
+    .answer{min-height:92px;font-size:26px;border-radius:20px;}
+    .question{gap:16px;}
+    .actions-row{gap:14px;}
+    .btn-soft{min-height:62px;font-size:21px;}
+    .btn-soft .ico{width:26px;height:26px;}
+    .btn-listen{min-height:52px;font-size:20px;}
+    .btn-listen .ico{width:26px;height:26px;}
+    .home-cards{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:stretch;}
+    .track-card{padding:16px 18px 18px;gap:8px;border-radius:22px;}
+    .track-title{font-size:24px;}
+    .class-list li{font-size:19px;line-height:1.42;}
+    .track-card .btn-primary{margin-top:auto;min-height:78px;font-size:23px;}
+    .home-foot{margin-top:12px;gap:4px;}
+    .home-ask{font-size:22px;}
+    .home-note{font-size:19px;}
+    .result{gap:14px;}
+    .result-main{gap:10px;}
+    .result-name{font-size:34px;}
+    .result-desc{font-size:24px;}
+    .result-learn{font-size:22px;padding:10px 16px;}
+    .path{font-size:20px;gap:6px 8px;}
+    .note{font-size:19px;}
+    .note-unknown,.ai-hint{padding:12px 16px;}
+    .ai-hint-text{font-size:22px;}
+    .result-actions .btn{min-height:68px;font-size:21px;}
+  }
+
+  /* ---------- landscape: castle-characters left, answers right ---------- */
+  @media (orientation:landscape){
+    .app{padding:0 24px 18px;}
+    .topbar{padding:10px 0 4px;}
+    .brand{font-size:24px;}
+    .sound-toggle{min-height:46px;}
+    .main{flex-direction:row;align-items:stretch;gap:24px;}
+    .stage{
+      flex:0 0 39%;
+      flex-direction:column;
+      justify-content:center;
+      align-items:center;
+      gap:14px;
+      min-width:0;
+    }
+    .scene-wrap{
+      width:auto;
+      height:clamp(150px, 42vh, 360px);
+      aspect-ratio:1/1;
+      border-radius:34px;
+    }
+    .talk{flex:none;width:100%;align-items:stretch;}
+    .bubble{width:100%;font-size:26px;padding:14px 20px;border-radius:26px;border-width:4px;}
+    .bubble::before{width:20px;height:20px;top:-14px;margin-left:-10px;border-left-width:4px;border-top-width:4px;}
+    .panel{flex:1 1 0;justify-content:center;min-width:0;}
+    .question{gap:14px;}
+    .answers{gap:14px;}
+    .answer{min-height:86px;font-size:26px;}
+    .btn-soft{min-height:58px;font-size:20px;}
+    .btn-soft .ico{width:24px;height:24px;}
+    .btn-listen{align-self:flex-start;min-height:48px;font-size:19px;}
+    .home-cards{flex-direction:column;gap:12px;}
+    .track-card{padding:12px 16px 14px;}
+    .track-title{font-size:22px;}
+    .class-list li{font-size:19px;line-height:1.36;}
+    .track-card .btn-primary{min-height:72px;font-size:22px;}
+    .home-foot{margin-top:4px;}
+    .home-ask{font-size:20px;}
+    .home-note{font-size:18px;}
+    .result{gap:12px;}
+    .result-main{gap:8px;}
+    .result-name{font-size:30px;}
+    .result-desc{font-size:22px;}
+    .result-learn{font-size:20px;}
+    .path{font-size:18px;gap:4px 5px;}
+    .path-item{padding:2px 8px;}
+    .note{font-size:18px;}
+    .ai-hint-text{font-size:20px;}
+    .result-actions .btn{min-height:62px;font-size:20px;}
+    /* home in landscape: smaller scene so both cards fit */
+    .app[data-screen="home"] .scene-wrap{height:clamp(110px, 30vh, 240px);}
+    .app[data-screen="home"] .bubble{font-size:24px;}
+  }
+
+  @media (orientation:landscape) and (max-height:520px){
+    .topbar{padding:4px 0 2px;}
+    .brand{font-size:20px;}
+    .sound-toggle{min-height:40px;font-size:18px;}
+    .main{gap:16px;}
+    .stage{gap:8px;}
+    .scene-wrap{height:clamp(96px, 30vh, 150px);}
+    .bubble{font-size:19px;padding:8px 12px;}
+    .bubble::before{width:14px;height:14px;top:-10px;margin-left:-7px;}
+    .question{gap:8px;}
+    .answers{gap:8px;}
+    .answer{min-height:70px;font-size:20px;padding:6px 12px;}
+    .actions-row .btn{min-height:48px;}
+    .btn-soft{min-height:46px;font-size:18px;}
+    .result{overflow-y:auto;}
+  }
+
+  /* ---------- character animation ---------- */
+  .scene text{font-family:var(--font);}
+  .scene .arm{transform-origin:0 0;transition:transform .32s ease;}
+  .scene .arm-l{transform:rotate(12deg);}
+  .scene .arm-r{transform:rotate(-12deg);}
+
+  .scene[data-state="home"] .arm-r{
+    transform:rotate(-128deg);
+    animation:nprWave .6s ease-in-out .35s infinite alternate;
+  }
+  @keyframes nprWave{
+    from{transform:rotate(-128deg);}
+    to{transform:rotate(-143deg);}
+  }
+
+  .scene[data-state="next"] .arm-l{transform:rotate(-38deg);}
+  .scene[data-state="next"] .arm-r{transform:rotate(38deg);}
+
+  .scene[data-state="result"] .arm-l{animation:nprCheerL .9s ease-in-out infinite alternate;}
+  .scene[data-state="result"] .arm-r{animation:nprCheerR .9s ease-in-out infinite alternate;}
+  @keyframes nprCheerL{from{transform:rotate(106deg);}to{transform:rotate(120deg);}}
+  @keyframes nprCheerR{from{transform:rotate(-106deg);}to{transform:rotate(-120deg);}}
+
+  .scene[data-state="ack"] .head{animation:nprNod .55s ease-in-out 1;}
+  @keyframes nprNod{
+    0%{transform:translateY(0);}
+    30%{transform:translateY(6px);}
+    55%{transform:translateY(0);}
+    78%{transform:translateY(4px);}
+    100%{transform:translateY(0);}
+  }
+
+  .scene .eyes{transform-box:fill-box;transform-origin:center;animation:nprBlink 4.4s infinite;}
+  @keyframes nprBlink{
+    0%,90%,100%{transform:scaleY(1);}
+    94%,96%{transform:scaleY(.12);}
+  }
+
+  .scene .mouth-open{opacity:0;}
+  .scene.speaking .mouth-smile{opacity:0;}
+  .scene.speaking .mouth-open{
+    opacity:1;
+    transform-box:fill-box;
+    transform-origin:center;
+    animation:nprTalk .22s ease-in-out infinite alternate;
+  }
+  @keyframes nprTalk{
+    from{transform:scaleY(.3);}
+    to{transform:scaleY(1);}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    .scene .arm,.scene .head,.scene .eyes,.scene .mouth-open{animation:none !important;}
+    .btn{transition:none;}
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app" data-screen="home">
+  <header class="topbar">
+    <h1 class="brand">나에게 맞는 반 찾기</h1>
+    <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="false">
+      <svg class="ico ico-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <svg class="ico ico-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span id="soundLabel">소리 끄기</span>
+    </button>
+  </header>
+
+  <main class="main">
+    <section class="stage">
+      <div class="scene-wrap">
+        <svg class="scene" id="scene" data-state="home" viewBox="0 0 300 300" role="img" aria-label="늘푸른 캐릭터">
+          <defs>
+            <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#b3e1ff"/>
+              <stop offset="1" stop-color="#eefaff"/>
+            </linearGradient>
+            <linearGradient id="hillFarG" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#c6e9a3"/>
+              <stop offset="1" stop-color="#a5d87f"/>
+            </linearGradient>
+            <linearGradient id="hillNearG" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#95d46f"/>
+              <stop offset="1" stop-color="#6cb94d"/>
+            </linearGradient>
+          </defs>
+
+          <!-- sky -->
+          <rect width="300" height="300" fill="url(#skyG)"/>
+          <circle cx="242" cy="50" r="34" fill="#ffe27a" opacity=".32"/>
+          <circle cx="242" cy="50" r="21" fill="#ffe27a"/>
+          <g fill="#ffffff" opacity=".92">
+            <ellipse cx="60" cy="56" rx="24" ry="11"/>
+            <ellipse cx="82" cy="50" rx="16" ry="9"/>
+            <ellipse cx="42" cy="51" rx="13" ry="7"/>
+            <ellipse cx="196" cy="98" rx="20" ry="8" opacity=".85"/>
+            <ellipse cx="214" cy="93" rx="13" ry="6" opacity=".85"/>
+          </g>
+
+          <!-- far hill -->
+          <path d="M0,198 C48,170 108,176 158,190 C210,204 256,172 300,184 L300,300 L0,300 Z" fill="url(#hillFarG)"/>
+
+          <!-- pine trees -->
+          <g>
+            <rect x="38" y="190" width="10" height="36" rx="3" fill="#8a5a36"/>
+            <path d="M43,126 L67,164 L19,164 Z" fill="#4f9c4b"/>
+            <path d="M43,144 L71,186 L15,186 Z" fill="#459144"/>
+            <path d="M43,164 L75,210 L11,210 Z" fill="#3c863e"/>
+            <rect x="256" y="184" width="9" height="32" rx="3" fill="#8a5a36"/>
+            <path d="M260,140 L280,172 L240,172 Z" fill="#4f9c4b"/>
+            <path d="M260,156 L283,190 L237,190 Z" fill="#459144"/>
+            <path d="M260,172 L286,208 L234,208 Z" fill="#3c863e"/>
+          </g>
+
+          <!-- front hill -->
+          <path d="M0,236 C70,212 160,220 300,240 L300,300 L0,300 Z" fill="url(#hillNearG)"/>
+          <g>
+            <circle cx="46" cy="262" r="3.6" fill="#ffffff"/>
+            <circle cx="56" cy="270" r="3" fill="#ffd36a"/>
+            <circle cx="250" cy="268" r="3.6" fill="#ffffff"/>
+            <circle cx="262" cy="258" r="3" fill="#ffd36a"/>
+          </g>
+
+          <!-- character: 늘푸른 -->
+          <g class="char">
+            <ellipse cx="150" cy="292" rx="48" ry="8" fill="#2f6a22" opacity=".22"/>
+
+            <!-- legs -->
+            <rect x="128" y="258" width="16" height="28" rx="5" fill="#46586a"/>
+            <rect x="156" y="258" width="16" height="28" rx="5" fill="#46586a"/>
+            <ellipse cx="135" cy="288" rx="13" ry="6.5" fill="#33414f"/>
+            <ellipse cx="165" cy="288" rx="13" ry="6.5" fill="#33414f"/>
+
+            <!-- neck -->
+            <rect x="138" y="172" width="24" height="34" rx="10" fill="#f6cbb1"/>
+
+            <!-- body: shirt + vest -->
+            <path d="M112,206 Q150,194 188,206 L192,258 Q150,272 108,258 Z" fill="#fcfcfa" stroke="#2f5d28" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M112,206 Q128,199 140,199 L150,214 L160,199 Q172,199 188,206 L191,256 Q168,268 150,268 Q132,268 109,256 Z" fill="#9dd46c" stroke="#2f5d28" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M140,199 L150,213 L160,199" fill="none" stroke="#2f5d28" stroke-width="3" stroke-linejoin="round"/>
+
+            <!-- head -->
+            <g class="head">
+              <path d="M82,148 C78,74 108,44 150,44 C192,44 222,74 218,148 L218,170 C218,187 201,191 196,176 L104,176 C99,191 82,187 82,170 Z" fill="#4a3428" stroke="#2b1d15" stroke-width="3" stroke-linejoin="round"/>
+              <ellipse cx="150" cy="132" rx="56" ry="51" fill="#ffe3cf" stroke="#2b1d15" stroke-width="3"/>
+              <path d="M94,132 C91,78 116,52 150,52 C184,52 209,78 206,132 C200,110 192,98 179,92 C173,105 163,111 150,111 C137,111 127,105 121,92 C108,98 100,110 94,132 Z" fill="#4a3428" stroke="#2b1d15" stroke-width="3" stroke-linejoin="round"/>
+              <g class="eyes">
+                <ellipse cx="126" cy="141" rx="8" ry="11.5" fill="#2b241f"/>
+                <ellipse cx="174" cy="141" rx="8" ry="11.5" fill="#2b241f"/>
+                <circle cx="128.8" cy="136.6" r="2.8" fill="#ffffff"/>
+                <circle cx="176.8" cy="136.6" r="2.8" fill="#ffffff"/>
+              </g>
+              <path d="M114,122 Q126,115 139,121" fill="none" stroke="#4a3428" stroke-width="3.2" stroke-linecap="round"/>
+              <path d="M161,121 Q174,115 186,122" fill="none" stroke="#4a3428" stroke-width="3.2" stroke-linecap="round"/>
+              <ellipse cx="110" cy="160" rx="9.5" ry="5.8" fill="#ffb1ab" opacity=".75"/>
+              <ellipse cx="190" cy="160" rx="9.5" ry="5.8" fill="#ffb1ab" opacity=".75"/>
+              <g class="mouth">
+                <path class="mouth-smile" d="M139,161 Q150,172 161,161" fill="none" stroke="#a84a44" stroke-width="3.4" stroke-linecap="round"/>
+                <ellipse class="mouth-open" cx="150" cy="166" rx="8" ry="7" fill="#a84a44"/>
+              </g>
+            </g>
+
+            <!-- arms (pivot at shoulders) -->
+            <g transform="translate(112,210)">
+              <g class="arm arm-l">
+                <rect x="-8.5" y="-5" width="17" height="50" rx="8.5" fill="#fcfcfa" stroke="#2f5d28" stroke-width="3"/>
+                <circle cx="0" cy="49" r="9.5" fill="#ffdcc4" stroke="#2f5d28" stroke-width="2.6"/>
+              </g>
+            </g>
+            <g transform="translate(188,210)">
+              <g class="arm arm-r">
+                <rect x="-8.5" y="-5" width="17" height="50" rx="8.5" fill="#fcfcfa" stroke="#2f5d28" stroke-width="3"/>
+                <circle cx="0" cy="49" r="9.5" fill="#ffdcc4" stroke="#2f5d28" stroke-width="2.6"/>
+              </g>
+            </g>
+
+            <!-- name badge (kept visible over the arms) -->
+            <rect x="114" y="218" width="72" height="30" rx="8" fill="#ffffff" stroke="#2f5d28" stroke-width="2.6"/>
+            <text x="150" y="240" text-anchor="middle" font-size="18.5" font-weight="700" fill="#1f531b">늘푸른</text>
+          </g>
+        </svg>
+      </div>
+      <div class="talk">
+        <p class="bubble" id="bubble" aria-live="polite">안녕하세요, 늘푸른입니다! 맞는 반을 함께 찾아 드릴게요.</p>
+        <button class="btn btn-listen" id="homeListen" type="button">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <span>인사말 듣기</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="panel" id="panel" tabindex="-1"></section>
+  </main>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- copy (fixed wording) ---------- */
+  var AUDIO_DIR = './audio/';
+  var INTRO_TEXT = '안녕하세요, 늘푸른입니다! 맞는 반을 함께 찾아 드릴게요.';
+  var ACK_TEXT = '네, 알겠습니다.';
+  var NEXT_TEXT = '조금만 더 여쭤볼게요.';
+  var IPHONE_YES_TEXT = '스마트폰 반은 안드로이드폰으로 배웁니다. 아이폰으로는 수업을 따라 하기 어렵습니다.';
+  var UNKNOWN_ANDROID_TEXT = '스마트폰 반은 안드로이드폰으로 배웁니다. 신청하시기 전에 전화기 종류를 확인해 주세요.';
+  var COMMON_NOTE = '참고용 안내이며, 신청은 추첨입니다. 컴퓨터와 스마트폰은 함께 신청할 수 없습니다.';
+  var MANAGER_NOTE = '졸업 후 디지털서포터 활동에 도전해 보실 수도 있습니다.';
+  var COMP_AI_HINT = '인공지능을 주로 배우고 싶으시면 스마트폰 쪽도 확인해 보세요.';
+  var IPHONE_QUESTION = '지금 쓰시는 전화기가 아이폰인가요?';
+  var LAST_QUESTION = '무엇을 더 배우고 싶으신가요?';
+
+  var SPEAK_ICON = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+
+  var SKILL_CHOICES = [
+    { value: 'solo', label: '혼자 해 봤어요' },
+    { value: 'help', label: '도움받아 해 봤어요' },
+    { value: 'never', label: '안 해 봤어요' }
+  ];
+  var IPHONE_CHOICES = [
+    { value: 'no', label: '아니요' },
+    { value: 'yes', label: '예' },
+    { value: 'unknown', label: '모르겠어요' }
+  ];
+  var LAST_CHOICES = [
+    { value: 'util', label: '스마트폰을 생활에 더 넓게 쓰기' },
+    { value: 'ai', label: '인공지능 쓰기' }
+  ];
+
+  var COMP_QUESTIONS = [
+    { id: 'comp_q1', text: '키보드로 한 문장을 써 보셨나요?' },
+    { id: 'comp_q2', text: '저장한 파일을 다시 찾아 열어 보셨나요?' },
+    { id: 'comp_q3', text: '글을 복사해서 다른 곳에 붙여 넣어 보셨나요?' }
+  ];
+  var PHONE_STAGES = [
+    ['카톡에 글을 써서 보내 보셨나요?', '새 전화번호를 저장해 보셨나요?', '와이파이를 연결해 보셨나요?'],
+    ['카톡으로 사진을 보내 보셨나요?', '네이버에서 궁금한 것을 검색해 보셨나요?', '지도 앱으로 길을 찾아보셨나요?'],
+    ['스마트폰으로 영상을 찍어 보셨나요?', '찍은 사진을 원하는 크기로 잘라 보셨나요?', '찍은 영상을 편집해 보셨나요?']
+  ];
+
+  var CLASS_INFO = {
+    comp_1: {
+      name: '컴퓨터 첫걸음',
+      desc: '컴퓨터와 친해지실 차례입니다.',
+      learn: '배우는 것: 마우스, 타자, 파일 정리, 인터넷 검색',
+      audio: 'res_comp_1',
+      track: 'comp',
+      pathIndex: 0
+    },
+    comp_2: {
+      name: '컴퓨터 생활활용',
+      desc: '기본 조작은 잘하십니다. 이제 생활에 써 보실 차례입니다.',
+      learn: '배우는 것: 이메일, 생활 사이트, 문서 작성, 기초 인공지능',
+      audio: 'res_comp_2',
+      track: 'comp',
+      pathIndex: 1
+    },
+    phone_1: {
+      name: '스마트폰 첫걸음',
+      desc: '전화기 조작부터 편하게 익히실 차례입니다.',
+      learn: '배우는 것: 글자 쓰기, 전화번호 저장, 와이파이 연결',
+      audio: 'res_phone_1',
+      track: 'phone',
+      pathIndex: 0
+    },
+    phone_2: {
+      name: '스마트폰 생활활용',
+      desc: '전화기는 잘 다루십니다. 이제 앱을 익히실 차례입니다.',
+      learn: '배우는 것: 카톡, 검색, 길찾기',
+      audio: 'res_phone_2',
+      track: 'phone',
+      pathIndex: 1
+    },
+    phone_3: {
+      name: '스마트폰 영상활용',
+      desc: '앱을 잘 쓰십니다. 이제 영상을 만들어 보실 차례입니다.',
+      learn: '배우는 것: 사진과 영상 촬영, 편집',
+      audio: 'res_phone_3',
+      track: 'phone',
+      pathIndex: 2
+    },
+    phone_util: {
+      name: '스마트폰활용매니저',
+      desc: '스마트폰을 잘 쓰십니다. 이제 생활 속 활용을 더 넓히실 차례입니다.',
+      learn: '배우는 것: 교통, 병원 예약, 설정, 일부 인공지능',
+      audio: 'res_phone_util',
+      track: 'phone',
+      pathIndex: 3,
+      manager: true
+    },
+    phone_ai: {
+      name: '스마트폰AI매니저',
+      desc: '스마트폰을 잘 쓰십니다. 이제 인공지능을 배우실 차례입니다.',
+      learn: '배우는 것: 인공지능과 대화, 번역, 그림, 노래 만들기',
+      audio: 'res_phone_ai',
+      track: 'phone',
+      pathIndex: 4,
+      manager: true
+    }
+  };
+
+  var PATHS = {
+    comp: { items: ['첫걸음', '생활활용'], seps: ['→'] },
+    phone: { items: ['첫걸음', '생활활용', '영상활용', '활용매니저', 'AI매니저'], seps: ['→', '→', '→', '·'] }
+  };
+
+  /* ---------- elements ---------- */
+  var app = document.getElementById('app');
+  var scene = document.getElementById('scene');
+  var bubbleEl = document.getElementById('bubble');
+  var panel = document.getElementById('panel');
+  var homeListenBtn = document.getElementById('homeListen');
+  var soundToggle = document.getElementById('soundToggle');
+  var soundLabel = document.getElementById('soundLabel');
+
+  var HOME = { screen: 'home', stage: 0, qi: 0, answers: [], iphoneUnknown: false, resultId: null };
+  var clone = function (s) {
+    return {
+      screen: s.screen,
+      stage: s.stage,
+      qi: s.qi,
+      answers: (s.answers || []).slice(),
+      iphoneUnknown: !!s.iphoneUnknown,
+      resultId: s.resultId || null
+    };
+  };
+
+  var cur = clone(HOME);
+  var history = [];
+  var busy = false;
+  var muted = false;
+  var INSTANT = false;
+
+  /* ---------- flow logic (pure) ---------- */
+  function questionOf(s) {
+    if (s.screen === 'comp_q') {
+      var cq = COMP_QUESTIONS[s.qi];
+      if (!cq) return null;
+      return { id: cq.id, text: cq.text, choices: SKILL_CHOICES };
+    }
+    if (s.screen === 'phone_q') {
+      var rows = PHONE_STAGES[s.stage - 1];
+      if (!rows || rows[s.qi] === undefined) return null;
+      return { id: 'phone_s' + s.stage + '_q' + (s.qi + 1), text: rows[s.qi], choices: SKILL_CHOICES };
+    }
+    if (s.screen === 'phone_iphone') {
+      return { id: 'phone_iphone', text: IPHONE_QUESTION, choices: IPHONE_CHOICES };
+    }
+    if (s.screen === 'phone_last') {
+      return { id: 'phone_last', text: LAST_QUESTION, choices: LAST_CHOICES };
+    }
+    return null;
+  }
+
+  function finishStage(snap, stage, passed) {
+    var base = { stage: stage, qi: 0, answers: [], iphoneUnknown: snap.iphoneUnknown };
+    if (snap.screen === 'comp_q') {
+      base.screen = 'result';
+      base.resultId = passed ? 'comp_2' : 'comp_1';
+      return base;
+    }
+    if (!passed) {
+      base.screen = 'result';
+      base.resultId = ['phone_1', 'phone_2', 'phone_3'][stage - 1];
+      return base;
+    }
+    if (stage < 3) {
+      base.screen = 'phone_q';
+      base.stage = stage + 1;
+      base.resultId = null;
+      return base;
+    }
+    base.screen = 'phone_last';
+    base.stage = 3;
+    base.resultId = null;
+    return base;
+  }
+
+  function nextAfterChoice(snap, value) {
+    if (snap.screen === 'phone_iphone') {
+      if (value === 'yes') {
+        return { screen: 'phone_iphone_yes', stage: 0, qi: 0, answers: [], iphoneUnknown: false, resultId: null };
+      }
+      return { screen: 'phone_q', stage: 1, qi: 0, answers: [], iphoneUnknown: value === 'unknown', resultId: null };
+    }
+    if (snap.screen === 'phone_last') {
+      return {
+        screen: 'result', stage: 3, qi: 0, answers: [], iphoneUnknown: snap.iphoneUnknown,
+        resultId: value === 'util' ? 'phone_util' : 'phone_ai'
+      };
+    }
+    if (snap.screen === 'comp_q' || snap.screen === 'phone_q') {
+      var passed = value === 'solo';
+      var answers = snap.answers.concat(passed);
+      if (snap.qi === 1 && answers[0] === answers[1]) {
+        return finishStage(snap, snap.stage, answers[0]);
+      }
+      if (snap.qi === 2) {
+        var soloCount = 0;
+        for (var i = 0; i < answers.length; i++) { if (answers[i]) soloCount++; }
+        return finishStage(snap, snap.stage, soloCount >= 2);
+      }
+      return { screen: snap.screen, stage: snap.stage, qi: snap.qi + 1, answers: answers, iphoneUnknown: snap.iphoneUnknown, resultId: null };
+    }
+    return snap;
+  }
+
+  function bubbleTextFor(s) {
+    if (s.screen === 'home') return INTRO_TEXT;
+    if (s.screen === 'phone_iphone_yes') return IPHONE_YES_TEXT;
+    if (s.screen === 'result') return CLASS_INFO[s.resultId].name + ' 반이 잘 맞으세요!';
+    var q = questionOf(s);
+    return q ? q.text : '';
+  }
+
+  function resultAudioKeys(s) {
+    var info = CLASS_INFO[s.resultId];
+    var keys = [info.audio];
+    if (info.track === 'phone' && s.iphoneUnknown) keys.push('unknown_android_note');
+    return keys;
+  }
+
+  function autoKeysFor(s) {
+    if (s.screen === 'result') return resultAudioKeys(s);
+    if (s.screen === 'phone_iphone_yes') return ['phone_iphone_yes'];
+    var q = questionOf(s);
+    return q ? [q.id] : null;
+  }
+
+  function listenKeysFor(s) {
+    if (s.screen === 'home') return ['intro'];
+    if (s.screen === 'result') return resultAudioKeys(s);
+    if (s.screen === 'phone_iphone_yes') return ['phone_iphone_yes'];
+    var q = questionOf(s);
+    return q ? [q.id + '_full'] : [];
+  }
+
+  /* ---------- audio ---------- */
+  var audioEl = new Audio();
+  audioEl.preload = 'auto';
+  var audioSeq = 0;
+  var pendingSettle = null;
+
+  function setSpeaking(on) {
+    scene.classList.toggle('speaking', !!on);
+  }
+
+  function stopPlayback() {
+    audioSeq++;
+    try { audioEl.pause(); } catch (e) {}
+    audioEl.onended = null;
+    audioEl.onerror = null;
+    setSpeaking(false);
+    if (pendingSettle) {
+      var f = pendingSettle;
+      pendingSettle = null;
+      f('stopped');
+    }
+  }
+
+  /* play a list of clips one after another; not awaited */
+  function playKeys(keys) {
+    var seq = ++audioSeq;
+    audioEl.onended = null;
+    audioEl.onerror = null;
+    setSpeaking(false);
+    if (muted || !keys || !keys.length) return;
+    var i = 0;
+    var next = function () {
+      if (seq !== audioSeq) return;
+      if (i >= keys.length) { setSpeaking(false); return; }
+      var key = keys[i++];
+      audioEl.onended = function () { next(); };
+      audioEl.onerror = function () { if (seq === audioSeq) setSpeaking(false); next(); };
+      audioEl.src = AUDIO_DIR + key + '.mp3';
+      setSpeaking(true);
+      var p = audioEl.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(function () { if (seq === audioSeq) setSpeaking(false); });
+      }
+    };
+    next();
+  }
+
+  /* play one short clip and resolve when it ends (or after maxMs) */
+  function playLine(key, opt) {
+    opt = opt || {};
+    var minMs = opt.minMs || 600;
+    var maxMs = opt.maxMs || 3200;
+    return new Promise(function (resolve) {
+      if (INSTANT) { resolve('instant'); return; }
+      if (muted) {
+        setTimeout(function () { resolve('muted'); }, Math.min(minMs, 420));
+        return;
+      }
+      var seq = ++audioSeq;
+      var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+      var done = false;
+      var timer = null;
+      var elapsed = function () {
+        var now = (window.performance && performance.now) ? performance.now() : Date.now();
+        return now - t0;
+      };
+      var finish = function (how) {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        if (pendingSettle === finish) pendingSettle = null;
+        if (seq === audioSeq) setSpeaking(false);
+        resolve(how);
+      };
+      pendingSettle = finish;
+      timer = setTimeout(function () { finish('timeout'); }, maxMs);
+      audioEl.onended = null;
+      audioEl.onerror = null;
+      audioEl.src = AUDIO_DIR + key + '.mp3';
+      audioEl.onended = function () {
+        var left = minMs - elapsed();
+        if (left > 0) setTimeout(function () { finish('ended'); }, left); else finish('ended');
+      };
+      audioEl.onerror = function () {
+        var left = minMs - elapsed();
+        setTimeout(function () { finish('error'); }, Math.max(0, left));
+      };
+      setSpeaking(true);
+      var p = audioEl.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(function () {
+          setSpeaking(false);
+          setTimeout(function () { finish('blocked'); }, Math.min(minMs, 500));
+        });
+      }
+    });
+  }
+
+  function setMuted(v) {
+    muted = !!v;
+    soundToggle.setAttribute('aria-pressed', String(muted));
+    soundLabel.textContent = muted ? '소리 켜기' : '소리 끄기';
+    if (muted) stopPlayback();
+  }
+
+  /* ---------- rendering ---------- */
+  function setScene(state) {
+    scene.dataset.state = state;
+  }
+
+  function homeHtml() {
+    return '' +
+      '<div class="home-cards">' +
+        '<section class="track-card" aria-labelledby="compTitle">' +
+          '<h2 class="track-title" id="compTitle">컴퓨터 반</h2>' +
+          '<ul class="class-list">' +
+            '<li>1 첫걸음: 마우스와 타자부터 배웁니다</li>' +
+            '<li>2 생활활용: 이메일과 문서를 배웁니다</li>' +
+          '</ul>' +
+          '<button type="button" class="btn btn-primary" data-action="start-comp">컴퓨터 반 찾기</button>' +
+        '</section>' +
+        '<section class="track-card" aria-labelledby="phoneTitle">' +
+          '<h2 class="track-title" id="phoneTitle">스마트폰 반</h2>' +
+          '<ul class="class-list">' +
+            '<li>1 첫걸음: 전화기 조작을 배웁니다</li>' +
+            '<li>2 생활활용: 카톡과 길찾기를 배웁니다</li>' +
+            '<li>3 영상활용: 사진과 영상을 배웁니다</li>' +
+            '<li>4 활용매니저: 생활 활용을 더 넓게 배웁니다</li>' +
+            '<li>4 AI매니저: 인공지능을 배웁니다</li>' +
+          '</ul>' +
+          '<button type="button" class="btn btn-primary" data-action="start-phone">스마트폰 반 찾기</button>' +
+        '</section>' +
+      '</div>' +
+      '<p class="home-foot">' +
+        '<span class="home-ask">해 보신 그대로 답해 주세요.</span>' +
+        '<span class="home-note">※ 두 매니저는 같은 수준이므로 번호가 똑같이 4입니다.</span>' +
+      '</p>';
+  }
+
+  function questionHtml(s) {
+    var q = questionOf(s);
+    var btns = q.choices.map(function (c) {
+      return '<button type="button" class="btn answer" data-value="' + c.value + '">' + c.label + '</button>';
+    }).join('');
+    var backBtn = history.length > 0
+      ? '<button type="button" class="btn btn-soft" data-action="back">← 이전</button>'
+      : '';
+    return '' +
+      '<div class="question">' +
+        '<div class="answers" role="group" aria-labelledby="bubble">' + btns + '</div>' +
+        '<div class="actions-row">' +
+          '<button type="button" class="btn btn-soft" data-action="listen">' + SPEAK_ICON + '<span>다시 듣기</span></button>' +
+          backBtn +
+        '</div>' +
+      '</div>';
+  }
+
+  function iphoneYesHtml() {
+    return '' +
+      '<div class="question">' +
+        '<div class="answers">' +
+          '<button type="button" class="btn btn-primary" data-action="start-comp">컴퓨터 반 찾기</button>' +
+        '</div>' +
+        '<div class="actions-row three">' +
+          '<button type="button" class="btn btn-soft" data-action="listen">' + SPEAK_ICON + '<span>다시 듣기</span></button>' +
+          '<button type="button" class="btn btn-soft" data-action="back">← 이전</button>' +
+          '<button type="button" class="btn btn-soft" data-action="home">처음으로</button>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function pathHtml(info) {
+    var path = PATHS[info.track];
+    var seqText = '';
+    var html = '';
+    for (var i = 0; i < path.items.length; i++) {
+      if (i > 0) {
+        seqText += ' ' + path.seps[i - 1] + ' ';
+        html += '<span class="path-sep" aria-hidden="true">' + path.seps[i - 1] + '</span>';
+      }
+      seqText += path.items[i];
+      var isCur = i === info.pathIndex;
+      html += '<span class="path-item' + (isCur ? ' current' : '') + '"' + (isCur ? ' aria-current="true"' : '') + '>' + path.items[i] + '</span>';
+    }
+    return '<div class="path" role="group" aria-label="반 순서: ' + seqText + '">' + html + '</div>';
+  }
+
+  function resultHtml(s) {
+    var info = CLASS_INFO[s.resultId];
+    var parts = [];
+    parts.push('<div class="result">');
+    parts.push('<div class="result-main">');
+    parts.push('<h2 class="result-name">' + info.name + '</h2>');
+    parts.push('<p class="result-desc">' + info.desc + '</p>');
+    parts.push('<p class="result-learn">' + info.learn + '</p>');
+    parts.push(pathHtml(info));
+    if (info.track === 'phone' && s.iphoneUnknown) {
+      parts.push('<p class="note note-unknown">' + UNKNOWN_ANDROID_TEXT + '</p>');
+    }
+    parts.push('<p class="note note-common">' + COMMON_NOTE + '</p>');
+    if (info.manager) {
+      parts.push('<p class="note note-small">' + MANAGER_NOTE + '</p>');
+    }
+    if (info.track === 'comp') {
+      parts.push('<div class="ai-hint">');
+      parts.push('<p class="ai-hint-text">' + COMP_AI_HINT + '</p>');
+      parts.push('<button type="button" class="btn btn-primary" data-action="start-phone">스마트폰 반 찾기</button>');
+      parts.push('</div>');
+    }
+    parts.push('</div>');
+    parts.push('<div class="result-actions">');
+    parts.push('<button type="button" class="btn btn-tint" data-action="listen">' + SPEAK_ICON + '<span>다시 듣기</span></button>');
+    parts.push('<button type="button" class="btn btn-tint" data-action="retry">다시 하기</button>');
+    parts.push('<button type="button" class="btn btn-soft" data-action="back">← 이전</button>');
+    parts.push('<button type="button" class="btn btn-soft" data-action="home">처음으로</button>');
+    parts.push('</div>');
+    parts.push('</div>');
+    return parts.join('');
+  }
+
+  function panelHtmlFor(s) {
+    if (s.screen === 'home') return homeHtml();
+    if (s.screen === 'phone_iphone_yes') return iphoneYesHtml();
+    if (s.screen === 'result') return resultHtml(s);
+    return questionHtml(s);
+  }
+
+  function render(opts) {
+    opts = opts || {};
+    app.dataset.screen = cur.screen;
+    setScene(cur.screen === 'home' ? 'home' : (cur.screen === 'result' ? 'result' : 'question'));
+    bubbleEl.textContent = bubbleTextFor(cur);
+    homeListenBtn.hidden = cur.screen !== 'home';
+    panel.innerHTML = panelHtmlFor(cur);
+    panel.classList.remove('busy');
+    if (opts.auto) {
+      var keys = autoKeysFor(cur);
+      if (keys) playKeys(keys);
+    }
+    if (opts.focus) {
+      try { panel.focus({ preventScroll: true }); } catch (e) { panel.focus(); }
+    }
+  }
+
+  /* ---------- actions ---------- */
+  function startTrack(track) {
+    stopPlayback();
+    history.push(clone(cur));
+    cur = track === 'comp'
+      ? { screen: 'comp_q', stage: 1, qi: 0, answers: [], iphoneUnknown: false, resultId: null }
+      : { screen: 'phone_iphone', stage: 0, qi: 0, answers: [], iphoneUnknown: false, resultId: null };
+    render({ auto: true, focus: true });
+  }
+
+  function goBack() {
+    if (busy || history.length === 0) return;
+    stopPlayback();
+    cur = history.pop();
+    render({ auto: true, focus: true });
+  }
+
+  function goHome() {
+    if (busy) return;
+    stopPlayback();
+    history = [];
+    cur = clone(HOME);
+    render({ focus: true });
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+
+  function retryTrack() {
+    if (busy || cur.screen !== 'result') return;
+    stopPlayback();
+    var info = CLASS_INFO[cur.resultId];
+    history = [clone(HOME)];
+    cur = info.track === 'comp'
+      ? { screen: 'comp_q', stage: 1, qi: 0, answers: [], iphoneUnknown: false, resultId: null }
+      : { screen: 'phone_iphone', stage: 0, qi: 0, answers: [], iphoneUnknown: false, resultId: null };
+    render({ auto: true, focus: true });
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+
+  function onListen() {
+    var keys = listenKeysFor(cur);
+    if (!keys.length) return;
+    if (muted) setMuted(false);
+    playKeys(keys);
+  }
+
+  function choose(value) {
+    if (busy || !questionOf(cur)) return;
+    var from = clone(cur);
+    var next = nextAfterChoice(from, value);
+    if (INSTANT) {
+      history.push(from);
+      cur = next;
+      render({ auto: true, focus: true });
+      return;
+    }
+    busy = true;
+    panel.classList.add('busy');
+    setScene('ack');
+    bubbleEl.textContent = ACK_TEXT;
+    playLine('ack', { minMs: 650, maxMs: 2800 }).then(function () {
+      var goesToQuestion = next.screen === 'comp_q' || next.screen === 'phone_q' || next.screen === 'phone_last';
+      if (!goesToQuestion) return Promise.resolve('skip');
+      setScene('next');
+      bubbleEl.textContent = NEXT_TEXT;
+      return playLine('next_step', { minMs: 800, maxMs: 3200 });
+    }).then(function () {
+      history.push(from);
+      cur = next;
+      busy = false;
+      render({ auto: true, focus: true });
+    });
+  }
+
+  function handleAction(action) {
+    if (busy) return;
+    if (action === 'start-comp') startTrack('comp');
+    else if (action === 'start-phone') startTrack('phone');
+    else if (action === 'listen') onListen();
+    else if (action === 'back') goBack();
+    else if (action === 'home') goHome();
+    else if (action === 'retry') retryTrack();
+  }
+
+  panel.addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('button') : null;
+    if (!btn || !panel.contains(btn)) return;
+    if (btn.dataset.value !== undefined) choose(btn.dataset.value);
+    else if (btn.dataset.action) handleAction(btn.dataset.action);
+  });
+
+  homeListenBtn.addEventListener('click', function () {
+    if (busy) return;
+    onListen();
+  });
+
+  soundToggle.addEventListener('click', function () {
+    setMuted(!muted);
+  });
+
+  /* ---------- tiny hook for automated verification ---------- */
+  window.__npr = {
+    getState: function () {
+      return {
+        cur: clone(cur),
+        history: history.map(clone),
+        bubble: bubbleEl.textContent,
+        scene: scene.dataset.state,
+        screen: app.dataset.screen,
+        busy: busy,
+        muted: muted,
+        speaking: scene.classList.contains('speaking'),
+        soundLabel: soundLabel.textContent,
+        soundPressed: soundToggle.getAttribute('aria-pressed'),
+        audioSrc: audioEl.src ? audioEl.src.split('/').pop() : '',
+        audioPaused: audioEl.paused,
+        audioTime: audioEl.currentTime
+      };
+    },
+    questionOf: questionOf,
+    nextAfterChoice: nextAfterChoice,
+    CLASS_INFO: CLASS_INFO,
+    HOME: clone(HOME),
+    setInstant: function (v) { INSTANT = !!v; }
+  };
+
+  render();
+})();
+</script>
+</body>
+</html>
