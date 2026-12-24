@@ -721,9 +721,9 @@
     { id: 'comp_q3', text: '글을 복사해서 다른 곳에 붙여 넣어 보셨나요?' }
   ];
   var PHONE_STAGES = [
-    ['카톡에 글을 써서 보내 보셨나요?', '새 전화번호를 저장해 보셨나요?', '와이파이를 연결해 보셨나요?'],
-    ['카톡으로 사진을 보내 보셨나요?', '네이버에서 궁금한 것을 검색해 보셨나요?', '지도 앱으로 길을 찾아보셨나요?'],
-    ['스마트폰으로 영상을 찍어 보셨나요?', '찍은 사진을 원하는 크기로 잘라 보셨나요?', '찍은 영상을 편집해 보셨나요?']
+    ['카톡에 글을 써서 보내 보셨나요?', '새 전화번호를 저장해 보셨나요?'],
+    ['카톡으로 사진을 보내 보셨나요?', '네이버에서 궁금한 것을 검색해 보셨나요?'],
+    ['스마트폰으로 영상을 찍어 보셨나요?']
   ];
 
   var CLASS_INFO = {
@@ -923,7 +923,7 @@
         resultId: value === 'util' ? 'phone_util' : 'phone_ai'
       };
     }
-    if (snap.screen === 'comp_q' || snap.screen === 'phone_q') {
+    if (snap.screen === 'comp_q') {
       var passed = value === 'solo';
       var answers = snap.answers.concat(passed);
       if (snap.qi === 1 && answers[0] === answers[1]) {
@@ -935,6 +935,12 @@
         return finishStage(snap, snap.stage, soloCount >= 2);
       }
       return { screen: snap.screen, stage: snap.stage, qi: snap.qi + 1, answers: answers, iphoneUnknown: snap.iphoneUnknown, resultId: null };
+    }
+    if (snap.screen === 'phone_q') {
+      if (value !== 'solo') return finishStage(snap, snap.stage, false);
+      var rows = PHONE_STAGES[snap.stage - 1];
+      if (snap.qi >= rows.length - 1) return finishStage(snap, snap.stage, true);
+      return { screen: snap.screen, stage: snap.stage, qi: snap.qi + 1, answers: snap.answers.concat(true), iphoneUnknown: snap.iphoneUnknown, resultId: null };
     }
     return snap;
   }
