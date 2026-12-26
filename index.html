@@ -855,14 +855,17 @@
     return n + 1;
   }
 
-  /* 답을 고른 뒤 어떤 전환 멘트를 쓸지: 같은 단계 안 -> 'random', 단계 오르기(전화기 확인 포함) -> 'next_step', 결과 등 -> null */
-  function transitionKind(from, next) {
+  /* 답을 고른 뒤 어떤 전환 멘트를 쓸지: 같은 단계 안 -> 'random', 단계 오르기(전화기 확인 포함) -> 'next_step', 결과 등 -> null
+     질문 1·2번째를 답한 직후(answered <= 2)에는 '조금만 더 여쭤볼게요.'(next_step)를 쓰지 않고 'random' 전환 멘트로 바꾼다 */
+  function transitionKind(from, next, answered) {
     if (next.screen !== 'comp_q' && next.screen !== 'phone_q' && next.screen !== 'phone_last') return null;
-    if (from.screen === 'phone_iphone') return 'next_step';
-    if (from.screen === 'comp_q' && next.screen === 'comp_q') return 'random';
-    if (from.screen === 'phone_q' && next.screen === 'phone_q' && next.stage === from.stage) return 'random';
-    if (from.screen === 'phone_q' && (next.screen === 'phone_last' || next.screen === 'phone_q')) return 'next_step';
-    return null;
+    var kind = null;
+    if (from.screen === 'phone_iphone') kind = 'next_step';
+    else if (from.screen === 'comp_q' && next.screen === 'comp_q') kind = 'random';
+    else if (from.screen === 'phone_q' && next.screen === 'phone_q' && next.stage === from.stage) kind = 'random';
+    else if (from.screen === 'phone_q' && (next.screen === 'phone_last' || next.screen === 'phone_q')) kind = 'next_step';
+    if (kind === 'next_step' && typeof answered === 'number' && answered <= 2) kind = 'random';
+    return kind;
   }
 
   /* ---------- flow logic (pure) ---------- */
@@ -1301,7 +1304,7 @@
     setScene('ack');
     bubbleEl.textContent = ACK_TEXTS[ackIdx];
     playLine(ACK_KEYS[ackIdx], { minMs: 850, maxMs: 1500 }).then(function () {
-      var kind = transitionKind(from, next);
+      var kind = transitionKind(from, next, answered);
       /* 질문 4개 이상 답하고 5번째 질문으로 넘어갈 때, 한 흐름에 한 번만 */
       if (kind && !almostDoneShown && answered >= 4) {
         almostDoneShown = true;
@@ -1387,6 +1390,7 @@
     PICK_COMP_TEXT: PICK_COMP_TEXT,
     PICK_PHONE_TEXT: PICK_PHONE_TEXT,
     ALMOST_DONE_TEXT: ALMOST_DONE_TEXT,
+    NEXT_TEXT: NEXT_TEXT,
     CLASS_INFO: CLASS_INFO,
     HOME: clone(HOME),
     setInstant: function (v) { INSTANT = !!v; }
