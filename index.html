@@ -240,6 +240,7 @@
   .home-ask{font-size:19px;font-weight:800;color:var(--green-800);}
   .home-note{font-size:18px;color:#4f664c;word-break:keep-all;}
   .home-note .nw{white-space:nowrap;}
+  .home-android{font-size:18px;font-weight:800;line-height:1.3;color:#8a4b00;word-break:keep-all;}
 
   /* ---------- result (base: compact) ---------- */
   .result{display:flex;flex-direction:column;gap:6px;}
@@ -281,14 +282,6 @@
   .note{margin:0;font-size:18px;line-height:1.3;word-break:keep-all;}
   .note-common{color:#3f563e;}
   .note-small{color:#5b6f59;}
-  .note-unknown{
-    background:#fff7e0;
-    border:2px solid #f0c36a;
-    border-radius:14px;
-    padding:6px 10px;
-    font-weight:700;
-    color:#5a4300;
-  }
   .ai-hint{
     background:#eef6ff;
     border:2px solid #a9cdf2;
@@ -313,26 +306,29 @@
   /* ---------- small portrait phones ---------- */
   @media (max-width:599px) and (orientation:portrait){
     /* home: character + bubble side by side so everything fits on 360x740 */
-    .app[data-screen="home"] .main{gap:8px;}
+    .app[data-screen="home"]{padding-bottom:8px;}
+    .app[data-screen="home"] .topbar{padding:6px 0 4px;}
+    .app[data-screen="home"] .main{gap:5px;}
     .app[data-screen="home"] .stage{flex-direction:row;align-items:center;gap:8px;}
     .app[data-screen="home"] .scene-wrap{width:96px;height:96px;border-radius:20px;}
-    .app[data-screen="home"] .talk{width:auto;flex:1 1 auto;min-width:0;gap:6px;}
-    .app[data-screen="home"] .bubble{font-size:18px;line-height:1.3;padding:7px 10px;border-radius:16px;}
+    .app[data-screen="home"] .talk{width:auto;flex:1 1 auto;min-width:0;gap:5px;}
+    .app[data-screen="home"] .bubble{font-size:18px;line-height:1.26;padding:6px 10px;border-radius:16px;}
     .app[data-screen="home"] .bubble::before{
       left:-11px;top:50%;margin:-8px 0 0 0;
       border-left:3px solid var(--line);border-bottom:3px solid var(--line);border-top:none;
       transform:rotate(45deg);
     }
-    .app[data-screen="home"] .btn-listen{align-self:flex-start;min-height:40px;padding:4px 12px;font-size:18px;}
+    .app[data-screen="home"] .btn-listen{align-self:flex-start;min-height:38px;padding:2px 12px;font-size:18px;}
     .app[data-screen="home"] .btn-listen .ico{width:20px;height:20px;}
-    .app[data-screen="home"] .home-cards{gap:6px;}
-    .app[data-screen="home"] .track-card{padding:7px 11px 8px;gap:3px;border-radius:16px;}
-    .app[data-screen="home"] .track-title{font-size:19px;line-height:1.25;}
-    .app[data-screen="home"] .class-list li{line-height:1.22;}
-    .app[data-screen="home"] .track-card .btn-primary{min-height:70px;margin-top:3px;font-size:20px;}
-    .app[data-screen="home"] .home-foot{margin-top:2px;gap:0;}
-    .app[data-screen="home"] .home-ask{font-size:18px;}
-    .app[data-screen="home"] .home-note{font-size:18px;line-height:1.3;}
+    .app[data-screen="home"] .home-cards{gap:4px;}
+    .app[data-screen="home"] .track-card{padding:6px 11px 7px;gap:2px;border-radius:16px;}
+    .app[data-screen="home"] .track-title{font-size:19px;line-height:1.2;}
+    .app[data-screen="home"] .class-list li{line-height:1.2;}
+    .app[data-screen="home"] .track-card .btn-primary{min-height:70px;margin-top:2px;font-size:20px;}
+    .app[data-screen="home"] .home-foot{margin-top:1px;gap:0;}
+    .app[data-screen="home"] .home-ask{font-size:18px;line-height:1.2;}
+    .app[data-screen="home"] .home-note{font-size:18px;line-height:1.22;}
+    .app[data-screen="home"] .home-android{font-size:18px;line-height:1.3;}
 
     /* result: character + bubble side by side to keep the result compact */
     .app[data-screen="result"] .stage{flex-direction:row;align-items:center;gap:10px;}
@@ -345,9 +341,6 @@
       transform:rotate(45deg);
     }
 
-    /* three-button row (iphone notice): no icon so labels stay on one line */
-    .actions-row.three .btn{padding:8px 4px;font-size:18px;white-space:nowrap;}
-    .actions-row.three .btn .ico{display:none;}
   }
 
   /* ---------- tablet portrait ---------- */
@@ -385,7 +378,7 @@
     .result-learn{font-size:22px;padding:10px 16px;}
     .path{font-size:20px;gap:6px 8px;}
     .note{font-size:19px;}
-    .note-unknown,.ai-hint{padding:12px 16px;}
+    .ai-hint{padding:12px 16px;}
     .ai-hint-text{font-size:22px;}
     .result-actions .btn{min-height:68px;font-size:21px;}
   }
@@ -662,6 +655,12 @@
 
   /* ---------- copy (fixed wording) ---------- */
   var AUDIO_DIR = './audio/';
+  /* 문구를 바꾼 오디오는 URL에 버전을 붙여 캐시를 피한다 */
+  var AUDIO_VERSIONS = { phone_s2_q2: '2', phone_s2_q2_full: '2' };
+  function audioUrl(key) {
+    var v = AUDIO_VERSIONS[key];
+    return AUDIO_DIR + key + '.mp3' + (v ? '?v=' + v : '');
+  }
   var INTRO_TEXT = '안녕하세요, 늘푸른입니다! 맞는 반을 함께 찾아 드릴게요.';
   /* 답을 고른 직후 고개 끄덕임과 함께 쓰는 응답 멘트 5개 (직전 인덱스는 연속 중복 금지) */
   var ACK_TEXTS = [
@@ -690,12 +689,9 @@
     '차근차근 하나 더 볼게요.'
   ];
   var TRANS_KEYS = ['trans_01', 'trans_02', 'trans_03', 'trans_04', 'trans_05', 'trans_06', 'trans_07', 'trans_08', 'trans_09', 'trans_10'];
-  var IPHONE_YES_TEXT = '스마트폰 반은 안드로이드폰으로 배웁니다. 아이폰으로는 수업을 따라 하기 어렵습니다.';
-  var UNKNOWN_ANDROID_TEXT = '스마트폰 반은 안드로이드폰으로 배웁니다. 신청하시기 전에 전화기 종류를 확인해 주세요.';
   var COMMON_NOTE = '참고용 안내이며, 신청은 추첨입니다. 컴퓨터와 스마트폰은 함께 신청할 수 없습니다.';
   var MANAGER_NOTE = '졸업 후 디지털서포터 활동에 도전해 보실 수도 있습니다.';
   var COMP_AI_HINT = '인공지능을 주로 배우고 싶으시면 스마트폰 쪽도 확인해 보세요.';
-  var IPHONE_QUESTION = '지금 쓰시는 전화기 종류를 골라 주세요.';
   var LAST_QUESTION = '생활 응용을 원하시나요, 인공지능을 원하시나요?';
 
   var SPEAK_ICON = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
@@ -704,11 +700,6 @@
     { value: 'solo', label: '혼자 해 봤어요' },
     { value: 'help', label: '도움받아 해 봤어요' },
     { value: 'never', label: '안 해 봤어요' }
-  ];
-  var IPHONE_CHOICES = [
-    { value: 'android', label: '삼성(갤럭시) 등 안드로이드폰' },
-    { value: 'iphone', label: '아이폰' },
-    { value: 'unknown', label: '잘 모르겠어요' }
   ];
   var LAST_CHOICES = [
     { value: 'util', label: '생활 응용' },
@@ -722,7 +713,7 @@
   ];
   var PHONE_STAGES = [
     ['카톡에 글을 써서 보내 보셨나요?', '새 전화번호를 저장해 보셨나요?'],
-    ['카톡으로 사진을 보내 보셨나요?', '네이버에서 궁금한 것을 검색해 보셨나요?'],
+    ['카톡으로 사진을 보내 보셨나요?', '네이버나 AI로 궁금한 걸 직접 찾아보시나요?'],
     ['스마트폰으로 영상을 찍어 보셨나요?']
   ];
 
@@ -801,14 +792,13 @@
   var soundToggle = document.getElementById('soundToggle');
   var soundLabel = document.getElementById('soundLabel');
 
-  var HOME = { screen: 'home', stage: 0, qi: 0, answers: [], iphoneUnknown: false, resultId: null };
+  var HOME = { screen: 'home', stage: 0, qi: 0, answers: [], resultId: null };
   var clone = function (s) {
     return {
       screen: s.screen,
       stage: s.stage,
       qi: s.qi,
       answers: (s.answers || []).slice(),
-      iphoneUnknown: !!s.iphoneUnknown,
       resultId: s.resultId || null
     };
   };
@@ -849,19 +839,18 @@
     var n = 0;
     for (var i = history.length - 1; i >= 0; i--) {
       var sc = history[i].screen;
-      if (sc === 'home' || sc === 'result' || sc === 'phone_iphone_yes') break;
-      if (sc === 'comp_q' || sc === 'phone_q' || sc === 'phone_iphone' || sc === 'phone_last') n++;
+      if (sc === 'home' || sc === 'result') break;
+      if (sc === 'comp_q' || sc === 'phone_q' || sc === 'phone_last') n++;
     }
     return n + 1;
   }
 
-  /* 답을 고른 뒤 어떤 전환 멘트를 쓸지: 같은 단계 안 -> 'random', 단계 오르기(전화기 확인 포함) -> 'next_step', 결과 등 -> null
+  /* 답을 고른 뒤 어떤 전환 멘트를 쓸지: 같은 단계 안 -> 'random', 단계 오르기 -> 'next_step', 결과 등 -> null
      질문 1·2번째를 답한 직후(answered <= 2)에는 '조금만 더 여쭤볼게요.'(next_step)를 쓰지 않고 'random' 전환 멘트로 바꾼다 */
   function transitionKind(from, next, answered) {
     if (next.screen !== 'comp_q' && next.screen !== 'phone_q' && next.screen !== 'phone_last') return null;
     var kind = null;
-    if (from.screen === 'phone_iphone') kind = 'next_step';
-    else if (from.screen === 'comp_q' && next.screen === 'comp_q') kind = 'random';
+    if (from.screen === 'comp_q' && next.screen === 'comp_q') kind = 'random';
     else if (from.screen === 'phone_q' && next.screen === 'phone_q' && next.stage === from.stage) kind = 'random';
     else if (from.screen === 'phone_q' && (next.screen === 'phone_last' || next.screen === 'phone_q')) kind = 'next_step';
     if (kind === 'next_step' && typeof answered === 'number' && answered <= 2) kind = 'random';
@@ -880,9 +869,6 @@
       if (!rows || rows[s.qi] === undefined) return null;
       return { id: 'phone_s' + s.stage + '_q' + (s.qi + 1), text: rows[s.qi], choices: SKILL_CHOICES };
     }
-    if (s.screen === 'phone_iphone') {
-      return { id: 'phone_iphone', text: IPHONE_QUESTION, choices: IPHONE_CHOICES };
-    }
     if (s.screen === 'phone_last') {
       return { id: 'phone_last', text: LAST_QUESTION, choices: LAST_CHOICES };
     }
@@ -890,7 +876,7 @@
   }
 
   function finishStage(snap, stage, passed) {
-    var base = { stage: stage, qi: 0, answers: [], iphoneUnknown: snap.iphoneUnknown };
+    var base = { stage: stage, qi: 0, answers: [] };
     if (snap.screen === 'comp_q') {
       base.screen = 'result';
       base.resultId = passed ? 'comp_2' : 'comp_1';
@@ -914,15 +900,9 @@
   }
 
   function nextAfterChoice(snap, value) {
-    if (snap.screen === 'phone_iphone') {
-      if (value === 'iphone') {
-        return { screen: 'phone_iphone_yes', stage: 0, qi: 0, answers: [], iphoneUnknown: false, resultId: null };
-      }
-      return { screen: 'phone_q', stage: 1, qi: 0, answers: [], iphoneUnknown: value === 'unknown', resultId: null };
-    }
     if (snap.screen === 'phone_last') {
       return {
-        screen: 'result', stage: 3, qi: 0, answers: [], iphoneUnknown: snap.iphoneUnknown,
+        screen: 'result', stage: 3, qi: 0, answers: [],
         resultId: value === 'util' ? 'phone_util' : 'phone_ai'
       };
     }
@@ -937,35 +917,30 @@
         for (var i = 0; i < answers.length; i++) { if (answers[i]) soloCount++; }
         return finishStage(snap, snap.stage, soloCount >= 2);
       }
-      return { screen: snap.screen, stage: snap.stage, qi: snap.qi + 1, answers: answers, iphoneUnknown: snap.iphoneUnknown, resultId: null };
+      return { screen: snap.screen, stage: snap.stage, qi: snap.qi + 1, answers: answers, resultId: null };
     }
     if (snap.screen === 'phone_q') {
       if (value !== 'solo') return finishStage(snap, snap.stage, false);
       var rows = PHONE_STAGES[snap.stage - 1];
       if (snap.qi >= rows.length - 1) return finishStage(snap, snap.stage, true);
-      return { screen: snap.screen, stage: snap.stage, qi: snap.qi + 1, answers: snap.answers.concat(true), iphoneUnknown: snap.iphoneUnknown, resultId: null };
+      return { screen: snap.screen, stage: snap.stage, qi: snap.qi + 1, answers: snap.answers.concat(true), resultId: null };
     }
     return snap;
   }
 
   function bubbleTextFor(s) {
     if (s.screen === 'home') return INTRO_TEXT;
-    if (s.screen === 'phone_iphone_yes') return IPHONE_YES_TEXT;
     if (s.screen === 'result') return CLASS_INFO[s.resultId].name + ' 반이 잘 맞으세요!';
     var q = questionOf(s);
     return q ? q.text : '';
   }
 
   function resultAudioKeys(s) {
-    var info = CLASS_INFO[s.resultId];
-    var keys = [info.audio];
-    if (info.track === 'phone' && s.iphoneUnknown) keys.push('unknown_android_note');
-    return keys;
+    return [CLASS_INFO[s.resultId].audio];
   }
 
   function autoKeysFor(s) {
     if (s.screen === 'result') return resultAudioKeys(s);
-    if (s.screen === 'phone_iphone_yes') return ['phone_iphone_yes'];
     var q = questionOf(s);
     return q ? [q.id] : null;
   }
@@ -973,7 +948,6 @@
   function listenKeysFor(s) {
     if (s.screen === 'home') return ['intro'];
     if (s.screen === 'result') return resultAudioKeys(s);
-    if (s.screen === 'phone_iphone_yes') return ['phone_iphone_yes'];
     var q = questionOf(s);
     return q ? [q.id + '_full'] : [];
   }
@@ -1015,7 +989,7 @@
       var key = keys[i++];
       audioEl.onended = function () { next(); };
       audioEl.onerror = function () { if (seq === audioSeq) setSpeaking(false); next(); };
-      audioEl.src = AUDIO_DIR + key + '.mp3';
+      audioEl.src = audioUrl(key);
       setSpeaking(true);
       var p = audioEl.play();
       if (p && typeof p.catch === 'function') {
@@ -1056,7 +1030,7 @@
       timer = setTimeout(function () { finish('timeout'); }, maxMs);
       audioEl.onended = null;
       audioEl.onerror = null;
-      audioEl.src = AUDIO_DIR + key + '.mp3';
+      audioEl.src = audioUrl(key);
       audioEl.onended = function () {
         var left = minMs - elapsed();
         if (left > 0) setTimeout(function () { finish('ended'); }, left); else finish('ended');
@@ -1112,6 +1086,7 @@
         '</section>' +
       '</div>' +
       '<p class="home-foot">' +
+        '<span class="home-android">※ 스마트폰 반은 삼성 등 안드로이드폰 기준, 아이폰은 참여가 어렵습니다.</span>' +
         '<span class="home-ask">해 보신 그대로 답해 주세요.</span>' +
         '<span class="home-note">※ 두 매니저는 같은 수준이므로 번호가 <span class="nw">4-1, 4-2</span>입니다.</span>' +
       '</p>';
@@ -1131,20 +1106,6 @@
         '<div class="actions-row">' +
           '<button type="button" class="btn btn-soft" data-action="listen">' + SPEAK_ICON + '<span>다시 듣기</span></button>' +
           backBtn +
-        '</div>' +
-      '</div>';
-  }
-
-  function iphoneYesHtml() {
-    return '' +
-      '<div class="question">' +
-        '<div class="answers">' +
-          '<button type="button" class="btn btn-primary" data-action="start-comp">컴퓨터 반 찾기</button>' +
-        '</div>' +
-        '<div class="actions-row three">' +
-          '<button type="button" class="btn btn-soft" data-action="listen">' + SPEAK_ICON + '<span>다시 듣기</span></button>' +
-          '<button type="button" class="btn btn-soft" data-action="back">← 이전</button>' +
-          '<button type="button" class="btn btn-soft" data-action="home">처음으로</button>' +
         '</div>' +
       '</div>';
   }
@@ -1174,9 +1135,6 @@
     parts.push('<p class="result-desc">' + info.desc + '</p>');
     parts.push('<p class="result-learn">' + info.learn + '</p>');
     parts.push(pathHtml(info));
-    if (info.track === 'phone' && s.iphoneUnknown) {
-      parts.push('<p class="note note-unknown">' + UNKNOWN_ANDROID_TEXT + '</p>');
-    }
     parts.push('<p class="note note-common">' + COMMON_NOTE + '</p>');
     if (info.manager) {
       parts.push('<p class="note note-small">' + MANAGER_NOTE + '</p>');
@@ -1200,7 +1158,6 @@
 
   function panelHtmlFor(s) {
     if (s.screen === 'home') return homeHtml();
-    if (s.screen === 'phone_iphone_yes') return iphoneYesHtml();
     if (s.screen === 'result') return resultHtml(s);
     return questionHtml(s);
   }
@@ -1229,8 +1186,8 @@
     almostDoneShown = false;
     var from = clone(cur);
     var next = track === 'comp'
-      ? { screen: 'comp_q', stage: 1, qi: 0, answers: [], iphoneUnknown: false, resultId: null }
-      : { screen: 'phone_iphone', stage: 0, qi: 0, answers: [], iphoneUnknown: false, resultId: null };
+      ? { screen: 'comp_q', stage: 1, qi: 0, answers: [], resultId: null }
+      : { screen: 'phone_q', stage: 1, qi: 0, answers: [], resultId: null };
     if (INSTANT) {
       history.push(from);
       cur = next;
@@ -1274,8 +1231,8 @@
     var info = CLASS_INFO[cur.resultId];
     history = [clone(HOME)];
     cur = info.track === 'comp'
-      ? { screen: 'comp_q', stage: 1, qi: 0, answers: [], iphoneUnknown: false, resultId: null }
-      : { screen: 'phone_iphone', stage: 0, qi: 0, answers: [], iphoneUnknown: false, resultId: null };
+      ? { screen: 'comp_q', stage: 1, qi: 0, answers: [], resultId: null }
+      : { screen: 'phone_q', stage: 1, qi: 0, answers: [], resultId: null };
     render({ auto: true, focus: true });
     try { window.scrollTo(0, 0); } catch (e) {}
   }
