@@ -656,7 +656,7 @@
   /* ---------- copy (fixed wording) ---------- */
   var AUDIO_DIR = './audio/';
   /* 문구를 바꾼 오디오는 URL에 버전을 붙여 캐시를 피한다 */
-  var AUDIO_VERSIONS = { phone_s2_q2: '2', phone_s2_q2_full: '2' };
+  var AUDIO_VERSIONS = { phone_s2_q2: '2', phone_s2_q2_full: '2', phone_s3_q1: '2', phone_s3_q1_full: '2' };
   function audioUrl(key) {
     var v = AUDIO_VERSIONS[key];
     return AUDIO_DIR + key + '.mp3' + (v ? '?v=' + v : '');
@@ -714,7 +714,7 @@
   var PHONE_STAGES = [
     ['카톡에 글을 써서 보내 보셨나요?', '새 전화번호를 저장해 보셨나요?'],
     ['카톡으로 사진을 보내 보셨나요?', '네이버나 AI로 궁금한 걸 직접 찾아보시나요?'],
-    ['스마트폰으로 영상을 찍어 보셨나요?']
+    ['사진이나 영상 편집을 해 보셨나요?']
   ];
 
   var CLASS_INFO = {
